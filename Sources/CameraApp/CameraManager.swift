@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreImage
+import SwiftUI
 import UIKit
 
 /// Silent camera: frames come from AVCaptureVideoDataOutput only.

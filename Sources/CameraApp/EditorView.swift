@@ -68,7 +68,7 @@ struct EditorView: View {
                         path.addRect(CGRect(origin: .zero, size: geo.size))
                         path.addRect(cropRect)
                     }
-                    .fill(Color.black.opacity(0.55), eoFill: true)
+                    .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
                     .allowsHitTesting(false)
 
                     Rectangle()

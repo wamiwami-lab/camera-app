@@ -81,8 +81,10 @@ struct EditorView: View {
                     ForEach(Corner.allCases, id: \.self) { corner in
                         Circle()
                             .fill(Color.teal)
-                            .frame(width: 26, height: 26)
+                            .frame(width: 28, height: 28)
                             .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .frame(width: 48, height: 48)
+                            .contentShape(Rectangle())
                             .position(cornerPoint(corner, in: cropRect))
                             .gesture(resizeGesture(corner: corner, imageRect: imageRect))
                     }
@@ -214,19 +216,26 @@ struct EditorView: View {
                 guard let start = dragStart else { return }
                 let dx = value.translation.width / imageRect.width
                 let dy = value.translation.height / imageRect.height
+                // Clamp each moving edge against the fixed opposite edge of
+                // the drag-start rect (the previous clamp snapped maxX/maxY
+                // to 1.0, which pinned the right and bottom edges).
+                let minSize: CGFloat = 0.08
                 var minX = start.minX, minY = start.minY
                 var maxX = start.maxX, maxY = start.maxY
                 switch corner {
-                case .topLeft: minX += dx; minY += dy
-                case .topRight: maxX += dx; minY += dy
-                case .bottomLeft: minX += dx; maxY += dy
-                case .bottomRight: maxX += dx; maxY += dy
+                case .topLeft:
+                    minX = min(max(start.minX + dx, 0), start.maxX - minSize)
+                    minY = min(max(start.minY + dy, 0), start.maxY - minSize)
+                case .topRight:
+                    maxX = max(min(start.maxX + dx, 1), start.minX + minSize)
+                    minY = min(max(start.minY + dy, 0), start.maxY - minSize)
+                case .bottomLeft:
+                    minX = min(max(start.minX + dx, 0), start.maxX - minSize)
+                    maxY = max(min(start.maxY + dy, 1), start.minY + minSize)
+                case .bottomRight:
+                    maxX = max(min(start.maxX + dx, 1), start.minX + minSize)
+                    maxY = max(min(start.maxY + dy, 1), start.minY + minSize)
                 }
-                let minSize: CGFloat = 0.08
-                minX = min(max(minX, 0), maxX - minSize)
-                minY = min(max(minY, 0), maxY - minSize)
-                maxX = max(min(maxX, minX + minSize), 1)
-                maxY = max(min(maxY, minY + minSize), 1)
                 crop = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
             }
             .onEnded { _ in dragStart = nil }

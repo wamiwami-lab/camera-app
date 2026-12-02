@@ -15,7 +15,7 @@ targets:
     info:
       path: Sources/CameraApp/Info.plist
       properties:
-        CFBundleDisplayName: 写真質問カメラ
+        CFBundleDisplayName: CameraApp
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
